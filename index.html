@@ -274,12 +274,12 @@ const supabaseClient = window.supabase.createClient(
     .eq("is_active", true);
 
   if (error) {
-    console.error("Supabase error:", error);
-    document.getElementById("message").textContent =
-      "Couldn't load characters from the database.";
-    newGame();
-    return;
-  }
+  alert("SUPABASE ERROR: " + error.message);
+  document.getElementById("message").textContent =
+    "Couldn't load characters from the database.";
+  newGame();
+  return;
+}
 
   if (!data || data.length === 0) {
     document.getElementById("message").textContent =
