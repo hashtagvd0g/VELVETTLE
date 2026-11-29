@@ -103,39 +103,66 @@ button:hover { border-color: var(--blue); }
   background: var(--panel);
   border: 1px solid #343440;
   border-radius: 10px;
-  padding: 14px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.guess-art {
+  width: 110px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: var(--tile);
+  border-radius: 8px;
+}
+
+.guess-content {
+  min-width: 0;
+}
 }
 .guess-name {
   font-weight: bold;
   margin-bottom: 12px;
 }
-.attributes {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
-}
 .attribute {
   background: var(--tile);
-  border-radius: 7px;
-  padding: 9px 5px;
+  border-radius: 6px;
+  padding: 6px 3px;
   text-align: center;
   min-width: 0;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
+
 .attribute .label {
   color: var(--muted);
   font-size: 10px;
   margin-bottom: 7px;
   text-transform: uppercase;
 }
+
 .attribute .value {
   font-size: 12px;
   font-weight: bold;
   overflow-wrap: anywhere;
 }
+  
 .green { background: var(--green); }
 .yellow { background: var(--yellow); }
 .red { background: var(--red); }
 .arrow { background: #315b83; }
+  .attribute {
+  transform: rotateX(90deg);
+  transition: transform 0.35s ease;
+}
+
+.attribute.revealed {
+  transform: rotateX(0deg);
+}
 #result {
   display: none;
   background: var(--panel);
@@ -498,19 +525,30 @@ function submitGuess(character) {
 
   guesses.push(character);
 
-  const card = document.createElement("section");
+    const card = document.createElement("section");
   card.className = "guess-card";
+
+  const art = document.createElement("img");
+  art.className = "guess-art";
+  art.alt = character.name;
+
+  if (character.image) {
+    art.src = character.image;
+  } else {
+    art.hidden = true;
+  }
+
+  const content = document.createElement("div");
+  content.className = "guess-content";
 
   const name = document.createElement("div");
   name.className = "guess-name";
   name.textContent = character.name;
 
-  card.appendChild(name);
-
+  content.appendChild(name);
   const grid = document.createElement("div");
   grid.className = "attributes";
-
-  fields.forEach(field => {
+fields.forEach((field, index) => {
     const [label, key] = field;
     const [color, symbol] = getFeedback(character, field);
 
@@ -533,10 +571,14 @@ function submitGuess(character) {
 
     tile.append(title, content);
     grid.appendChild(tile);
+  setTimeout(() => {
+  tile.classList.add("revealed");
+}, index * 350);
   });
 
-  card.appendChild(grid);
-
+content.appendChild(grid);
+card.append(art, content);
+  
   document.getElementById("board").prepend(card);
 
   document.getElementById("attemptStatus").textContent =
