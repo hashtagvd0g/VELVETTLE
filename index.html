@@ -1,0 +1,488 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELVETTLE</title>
+<style>
+:root {
+  --bg: #111116;
+  --panel: #1c1c25;
+  --tile: #292934;
+  --text: #f4f1fa;
+  --muted: #aaa7b5;
+  --green: #538d4e;
+  --yellow: #b59f3b;
+  --red: #b64b4b;
+  --blue: #568ec9;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 25px 18px;
+  text-align: center;
+  border-bottom: 1px solid #343440;
+}
+header h1 {
+  margin: 0;
+  font-size: 38px;
+  letter-spacing: 7px;
+}
+header p {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+main {
+  width: min(760px, 94%);
+  margin: 30px auto;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+button, select, input {
+  font: inherit;
+}
+button, select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #454553;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--blue); }
+.status { color: var(--muted); font-size: 13px; }
+.search-wrap { position: relative; }
+#guessInput {
+  width: 100%;
+  padding: 15px;
+  border-radius: 9px;
+  border: 1px solid #454553;
+  background: var(--panel);
+  color: var(--text);
+  outline: none;
+}
+#guessInput:focus { border-color: var(--blue); }
+#suggestions {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  background: #252530;
+  border: 1px solid #454553;
+  border-radius: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.suggestion {
+  padding: 12px;
+  cursor: pointer;
+}
+.suggestion:hover { background: #383846; }
+#message {
+  min-height: 22px;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 12px 0;
+}
+#board { display: grid; gap: 14px; }
+.guess-card {
+  background: var(--panel);
+  border: 1px solid #343440;
+  border-radius: 10px;
+  padding: 14px;
+}
+.guess-name {
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+.attributes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.attribute {
+  background: var(--tile);
+  border-radius: 7px;
+  padding: 9px 5px;
+  text-align: center;
+  min-width: 0;
+}
+.attribute .label {
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 7px;
+  text-transform: uppercase;
+}
+.attribute .value {
+  font-size: 12px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.green { background: var(--green); }
+.yellow { background: var(--yellow); }
+.red { background: var(--red); }
+.arrow { background: #315b83; }
+#result {
+  display: none;
+  background: var(--panel);
+  border: 1px solid #454553;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+  text-align: center;
+}
+#result img {
+  max-width: 180px;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+#result p { color: var(--muted); line-height: 1.5; }
+footer {
+  text-align: center;
+  color: #777482;
+  font-size: 12px;
+  padding: 30px;
+}
+@media(max-width: 520px) {
+  .attributes { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  header h1 { font-size: 30px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>VELVETTLE</h1>
+  <p>HOW WELL DO YOU KNOW THE CHARACTERS?</p>
+</header>
+
+<main>
+  <div class="topbar">
+    <select id="mode">
+      <option value="unlimited">Unlimited</option>
+      <option value="daily">Daily</option>
+    </select>
+    <span class="status" id="attemptStatus">0 / 6 guesses</span>
+    <button onclick="newGame()">New Game</button>
+  </div>
+
+  <div class="search-wrap">
+    <input id="guessInput" placeholder="Search for a character..." autocomplete="off">
+    <div id="suggestions"></div>
+  </div>
+  <div id="message">Choose a character to make your first guess.</div>
+  <div id="board"></div>
+
+  <div id="result">
+    <h2 id="resultTitle"></h2>
+    <img id="resultImage" alt="" hidden>
+    <h3 id="resultName"></h3>
+    <p id="resultDescription"></p>
+    <button onclick="newGame()">Play Again</button>
+  </div>
+</main>
+
+<footer>VELVETTLE · An original character guessing game</footer>
+
+<script>
+// DEMO DATA — replace these entries with your actual characters.
+// Power and age rankings are temporary examples.
+const characters = [
+  {
+    name: "Redd",
+    universe: ["Cut and Dried"],
+    species: ["Human"],
+    color: ["Red"],
+    power: 2,
+    powerLabel: "Superhuman",
+    age: 3,
+    ageLabel: "Mid 20s",
+    gender: ["Male"],
+    description: "A demo character.",
+    image: ""
+  },
+  {
+    name: "Aethos Redd",
+    universe: ["STARVATION", "Global TCG"],
+    species: ["Human", "Demon"],
+    color: ["Red"],
+    power: 4,
+    powerLabel: "Demigod",
+    age: 5,
+    ageLabel: "Early 30s",
+    gender: ["Male"],
+    description: "A demo character.",
+    image: ""
+  },
+  {
+    name: "Demo Guardian",
+    universe: ["Demo Universe"],
+    species: ["Human"],
+    color: ["Blue"],
+    power: 3,
+    powerLabel: "Supernatural",
+    age: 4,
+    ageLabel: "Late 20s",
+    gender: ["Female"],
+    description: "A placeholder character for testing.",
+    image: ""
+  },
+  {
+    name: "Demo Wanderer",
+    universe: ["Demo Universe"],
+    species: ["Spirit"],
+    color: ["Green"],
+    power: 1,
+    powerLabel: "Human",
+    age: 7,
+    ageLabel: "Ageless",
+    gender: ["Nonbinary"],
+    description: "A placeholder character for testing.",
+    image: ""
+  }
+];
+
+const powerRanks = [
+  "Human", "Peak Human", "Superhuman",
+  "Supernatural", "Demigod", "God"
+];
+const ageRanks = [
+  "Child", "Teenager", "Early 20s", "Mid 20s",
+  "Late 20s", "Early 30s", "Mid 30s",
+  "Late 30s", "40s", "50s+", "Ageless"
+];
+
+const fields = [
+  ["Name", "name"],
+  ["Universe", "universe"],
+  ["Species", "species"],
+  ["Main Color", "color"],
+  ["Power Level", "powerLabel"],
+  ["Age", "ageLabel"],
+  ["Gender", "gender"]
+];
+
+const MAX_GUESSES = 6;
+let answer;
+let guesses = [];
+let finished = false;
+let selectedCharacter = null;
+
+const input = document.getElementById("guessInput");
+const suggestions = document.getElementById("suggestions");
+
+function cleanName(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function getDailyIndex() {
+  const date = new Date();
+  const seed = Number(
+    `${date.getFullYear()}${date.getMonth()+1}${date.getDate()}`
+  );
+  return seed % characters.length;
+}
+
+function newGame() {
+  guesses = [];
+  finished = false;
+  selectedCharacter = null;
+  input.value = "";
+  input.disabled = false;
+  document.getElementById("board").innerHTML = "";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("message").textContent =
+    "Choose a character to make your first guess.";
+  document.getElementById("attemptStatus").textContent = "0 / 6 guesses";
+
+  const mode = document.getElementById("mode").value;
+  answer = characters[
+    mode === "daily"
+      ? getDailyIndex()
+      : Math.floor(Math.random() * characters.length)
+  ];
+}
+
+function arrays(value) {
+  return Array.isArray(value) ? value : [value];
+}
+
+function compareArrays(guess, target) {
+  const a = arrays(guess);
+  const b = arrays(target);
+  const matches = a.filter(x => b.includes(x)).length;
+  if (matches === a.length && matches === b.length) return "green";
+  if (matches > 0) return "yellow";
+  return "red";
+}
+
+function compareName(guess, target) {
+  if (guess === target) return ["green", "✓"];
+  const a = cleanName(guess).length;
+  const b = cleanName(target).length;
+  if (a < b) return ["arrow", "⬆️"];
+  if (a > b) return ["arrow", "⬇️"];
+  return ["red", "✕"];
+}
+
+function compareRank(guess, target) {
+  if (guess === target) return ["green", "✓"];
+  if (guess < target) return ["arrow", "⬆️"];
+  if (guess > target) return ["arrow", "⬇️"];
+  return ["red", "✕"];
+}
+
+function getFeedback(guess, field) {
+  const [label, key] = field;
+
+  if (key === "name") return compareName(guess.name, answer.name);
+  if (key === "powerLabel")
+    return compareRank(guess.power, answer.power);
+  if (key === "ageLabel")
+    return compareRank(guess.age, answer.age);
+
+  return [
+    compareArrays(guess[key], answer[key]),
+    compareArrays(guess[key], answer[key]) === "green" ? "✓" :
+    compareArrays(guess[key], answer[key]) === "yellow" ? "½" : "✕"
+  ];
+}
+
+function submitGuess(character) {
+  if (finished || !character) return;
+  if (guesses.includes(character)) {
+    document.getElementById("message").textContent =
+      "You've already guessed that character!";
+    return;
+  }
+
+  guesses.push(character);
+  const card = document.createElement("section");
+  card.className = "guess-card";
+
+  const name = document.createElement("div");
+  name.className = "guess-name";
+  name.textContent = character.name;
+  card.appendChild(name);
+
+  const grid = document.createElement("div");
+  grid.className = "attributes";
+
+  fields.forEach(field => {
+    const [label] = field;
+    const [color, symbol] = getFeedback(character, field);
+    const value = character[field[1]];
+
+    const tile = document.createElement("div");
+    tile.className = "attribute " + color;
+
+    const title = document.createElement("div");
+    title.className = "label";
+    title.textContent = label;
+
+    const content = document.createElement("div");
+    content.className = "value";
+    content.textContent = Array.isArray(value) ? value.join(", ") : value;
+    content.textContent += " " + symbol;
+
+    tile.append(title, content);
+    grid.appendChild(tile);
+  });
+
+  card.appendChild(grid);
+  document.getElementById("board").prepend(card);
+
+  document.getElementById("attemptStatus").textContent =
+    `${guesses.length} / ${MAX_GUESSES} guesses`;
+
+  input.value = "";
+  suggestions.style.display = "none";
+
+  if (character === answer) {
+    finishGame(true);
+  } else if (guesses.length >= MAX_GUESSES) {
+    finishGame(false);
+  } else {
+    document.getElementById("message").textContent =
+      "Not quite! Use the feedback to narrow it down.";
+  }
+}
+
+function finishGame(won) {
+  finished = true;
+  input.disabled = true;
+  document.getElementById("message").textContent =
+    won ? "You identified the character!" : "No guesses remaining.";
+
+  document.getElementById("resultTitle").textContent =
+    won ? "Correct!" : "Game Over";
+  document.getElementById("resultName").textContent = answer.name;
+  document.getElementById("resultDescription").textContent =
+    answer.description;
+
+  const image = document.getElementById("resultImage");
+  if (answer.image) {
+    image.src = answer.image;
+    image.hidden = false;
+  } else {
+    image.hidden = true;
+  }
+  document.getElementById("result").style.display = "block";
+}
+
+input.addEventListener("input", () => {
+  const query = input.value.trim().toLowerCase();
+  suggestions.innerHTML = "";
+
+  if (!query || finished) {
+    suggestions.style.display = "none";
+    return;
+  }
+
+  const matches = characters.filter(c =>
+    c.name.toLowerCase().includes(query) &&
+    !guesses.includes(c)
+  );
+
+  matches.forEach(character => {
+    const option = document.createElement("div");
+    option.className = "suggestion";
+    option.textContent = character.name;
+    option.addEventListener("click", () => submitGuess(character));
+    suggestions.appendChild(option);
+  });
+
+  suggestions.style.display = matches.length ? "block" : "none";
+});
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    const match = characters.find(c =>
+      c.name.toLowerCase() === input.value.trim().toLowerCase()
+    );
+    if (match) submitGuess(match);
+    else document.getElementById("message").textContent =
+      "Choose a character from the suggestions.";
+  }
+});
+
+document.getElementById("mode").addEventListener("change", newGame);
+
+newGame();
+</script>
+</body>
+</html>
