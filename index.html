@@ -332,11 +332,25 @@ function compareArrays(guess, target) {
 
 function compareName(guess, target) {
   if (guess === target) return ["green", "✓"];
-  const a = cleanName(guess).length;
-  const b = cleanName(target).length;
-  if (a < b) return ["arrow", "⬆️"];
-  if (a > b) return ["arrow", "⬇️"];
+
+  const a = cleanName(guess);
+  const b = cleanName(target);
+
+  if (a.localeCompare(b) < 0) return ["arrow", "⬇️"];
+  if (a.localeCompare(b) > 0) return ["arrow", "⬆️"];
+
   return ["red", "✕"];
+}function compareName(guess, target) {
+  if (guess === target) return ["green", "✓"];
+
+  const a = cleanName(guess);
+  const b = cleanName(target);
+
+  if (a.localeCompare(b) < 0) return ["arrow", "⬇️"];
+  if (a.localeCompare(b) > 0) return ["arrow", "⬆️"];
+
+  return ["red", "✕"];
+}
 }
 
 function compareRank(guess, target) {
