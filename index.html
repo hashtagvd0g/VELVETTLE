@@ -105,13 +105,13 @@ button:hover { border-color: var(--blue); }
   border-radius: 10px;
   padding: 12px;
   display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
   align-items: center;
 }
 
 .guess-art {
-  width: 110px;
+  width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: contain;
   background: var(--tile);
@@ -120,6 +120,23 @@ button:hover { border-color: var(--blue); }
 
 .guess-content {
   min-width: 0;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.guess-name {
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.attributes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  flex: 1;
+  min-height: 0;
 }
 }
 .guess-name {
@@ -132,7 +149,8 @@ button:hover { border-color: var(--blue); }
   padding: 6px 3px;
   text-align: center;
   min-width: 0;
-  aspect-ratio: 500 / 500;
+aspect-ratio: auto;
+min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
