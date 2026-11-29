@@ -198,11 +198,12 @@ footer {
 
 <footer>VELVETTLE · An original character guessing game</footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
 // DEMO CHARACTER DATA
   alert("VELVETTLE JavaScript is running!");
-const characters = [
+let characters = [
   {
     name: "Redd",
     universe: ["Cut and Dried"],
@@ -259,6 +260,46 @@ const characters = [
     image: ""
   }
 ];
+  const SUPABASE_URL = "https://tjcxicohfiqvayfvhuqq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_bfVY-7g8i6b-T6lRBQ7g1w_J9Uldu4E";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+  async function loadCharacters() {
+  const { data, error } = await supabaseClient
+    .from("characters")
+    .select("name, universe, species, main_color, power_level, gender, description, image_url, is_active")
+    .eq("is_active", true);
+
+  if (error) {
+    console.error("Supabase error:", error);
+    document.getElementById("message").textContent =
+      "Couldn't load characters from the database.";
+    newGame();
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    document.getElementById("message").textContent =
+      "No active characters found in the database.";
+    return;
+  }
+
+  characters = data.map(character => ({
+    name: character.name,
+    universe: (character.universe || "").split(",").map(value => value.trim()).filter(Boolean),
+    species: (character.species || "").split(",").map(value => value.trim()).filter(Boolean),
+    color: character.main_color,
+    power: character.power_level,
+    gender: character.gender,
+    description: character.description || "",
+    image: character.image_url || ""
+  }));
+
+  newGame();
+}
 
 // POWER LEVELS: LOWEST TO HIGHEST
 const powerRanks = [
@@ -604,7 +645,7 @@ document.getElementById("mode").addEventListener(
 );
 
 // START GAME
-newGame();
+loadCharacters();
 </script>
 </body>
 </html>
