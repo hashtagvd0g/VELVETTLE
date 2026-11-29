@@ -358,6 +358,17 @@ function newGame() {
       ? getDailyIndex()
       : Math.floor(Math.random() * characters.length)
   ];
+  if (mode === "daily" && hasPlayedDaily()) {
+  dailyLocked = true;
+  finishGame(false);
+
+  document.getElementById("message").textContent =
+    "You've completed today's Daily challenge. Come back tomorrow!";
+
+  document.getElementById("resultTitle").textContent =
+    "Daily Challenge Complete";
+
+  return;
 }
 
 // COMPARE MULTIPLE VALUES
