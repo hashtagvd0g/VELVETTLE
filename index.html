@@ -167,7 +167,7 @@ footer {
 <body>
 <header>
   <h1>VELVETTLE</h1>
-  <p>HOW WELL DO YOU KNOW THE CHARACTERS?</p>
+  <p>HOW WELL DO YOU KNOW VELVETTE'S CHARACTERS?</p>
 </header>
 
 <main>
@@ -199,88 +199,110 @@ footer {
 <footer>VELVETTLE · An original character guessing game</footer>
 
 <script>
-// DEMO DATA — replace these entries with your actual characters.
-// Power and age rankings are temporary examples.
+
+// DEMO CHARACTER DATA
 const characters = [
   {
     name: "Redd",
     universe: ["Cut and Dried"],
-    species: ["Human"],
-    color: ["Red"],
-    power: 2,
-    powerLabel: "Superhuman",
-    age: 3,
-    ageLabel: "Mid 20s",
-    gender: ["Male"],
-    description: "A demo character.",
+    species: ["Human", "Anomaly"],
+    color: "Red",
+    power: "City",
+    gender: "Male",
+    description: "A character from Cut and Dried.",
     image: ""
   },
   {
     name: "Aethos Redd",
     universe: ["STARVATION", "Global TCG"],
-    species: ["Human", "Demon"],
-    color: ["Red"],
-    power: 4,
-    powerLabel: "Demigod",
-    age: 5,
-    ageLabel: "Early 30s",
-    gender: ["Male"],
-    description: "A demo character.",
+    species: ["Human", "Devil"],
+    color: "Red",
+    power: "City",
+    gender: "Male",
+    description: "A character from STARVATION.",
     image: ""
   },
   {
-    name: "Demo Guardian",
-    universe: ["Demo Universe"],
-    species: ["Human"],
-    color: ["Blue"],
-    power: 3,
-    powerLabel: "Supernatural",
-    age: 4,
-    ageLabel: "Late 20s",
-    gender: ["Female"],
-    description: "A placeholder character for testing.",
+    name: "Skeeter",
+    universe: ["Cut and Dried"],
+    species: ["Cat", "Anomaly"],
+    color: "Blue",
+    power: "Building",
+    gender: "Trans Female",
+    description: "A character from Cut and Dried.",
     image: ""
   },
   {
-    name: "Demo Wanderer",
-    universe: ["Demo Universe"],
-    species: ["Spirit"],
-    color: ["Green"],
-    power: 1,
-    powerLabel: "Human",
-    age: 7,
-    ageLabel: "Ageless",
-    gender: ["Nonbinary"],
-    description: "A placeholder character for testing.",
+    name: "New York Pizza",
+    universe: [
+      "Pizzascape",
+      "Global TCG",
+      "STARVATION",
+      "Beepdog Vs."
+    ],
+    species: ["Object", "Pizzarian"],
+    color: "Orange",
+    power: "Human",
+    gender: "Male",
+    description: "A character from Pizzascape.",
+    image: ""
+  },
+  {
+    name: "Comedy",
+    universe: ["HUMOR", "Beepdog Vs."],
+    species: ["Algebralian"],
+    color: "Orange",
+    power: "Multiverse+",
+    gender: "Genderfluid",
+    description: "A character from HUMOR.",
     image: ""
   }
 ];
 
+// POWER LEVELS: LOWEST TO HIGHEST
 const powerRanks = [
-  "Human", "Peak Human", "Superhuman",
-  "Supernatural", "Demigod", "God"
-];
-const ageRanks = [
-  "Child", "Teenager", "Early 20s", "Mid 20s",
-  "Late 20s", "Early 30s", "Mid 30s",
-  "Late 30s", "40s", "50s+", "Ageless"
+  "Below Human",
+  "Human",
+  "Superhuman",
+  "Building",
+  "Town",
+  "City",
+  "Mountain",
+  "Country",
+  "Continent",
+  "Planetary",
+  "Galaxy",
+  "Universe",
+  "Multiverse+"
 ];
 
+// AVAILABLE COLORS
+const colors = [
+  "Red", "Orange", "Yellow", "Green", "Blue",
+  "Purple", "Pink", "Brown", "Black", "White"
+];
+
+// AVAILABLE GENDERS
+const genders = [
+  "Male", "Female", "Trans Male", "Trans Female",
+  "Agender", "Nonbinary", "Xenogender", "Genderfluid"
+];
+
+// GAME CATEGORIES
 const fields = [
   ["Name", "name"],
   ["Universe", "universe"],
   ["Species", "species"],
   ["Main Color", "color"],
-  ["Power Level", "powerLabel"],
-  ["Age", "ageLabel"],
+  ["Power Level", "power"],
   ["Gender", "gender"]
 ];
 
 const MAX_GUESSES = 6;
+
 let answer;
 let guesses = [];
 let finished = false;
-let selectedCharacter = null;
 
 const input = document.getElementById("guessInput");
 const suggestions = document.getElementById("suggestions");
@@ -289,27 +311,33 @@ function cleanName(value) {
   return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+// DAILY ANSWER
 function getDailyIndex() {
   const date = new Date();
   const seed = Number(
-    `${date.getFullYear()}${date.getMonth()+1}${date.getDate()}`
+    `${date.getFullYear()}${date.getMonth() + 1}${date.getDate()}`
   );
+
   return seed % characters.length;
 }
 
+// START OR RESET GAME
 function newGame() {
   guesses = [];
   finished = false;
-  selectedCharacter = null;
+
   input.value = "";
   input.disabled = false;
+
   document.getElementById("board").innerHTML = "";
   document.getElementById("result").style.display = "none";
   document.getElementById("message").textContent =
     "Choose a character to make your first guess.";
-  document.getElementById("attemptStatus").textContent = "0 / 6 guesses";
+  document.getElementById("attemptStatus").textContent =
+    `0 / ${MAX_GUESSES} guesses`;
 
   const mode = document.getElementById("mode").value;
+
   answer = characters[
     mode === "daily"
       ? getDailyIndex()
@@ -317,67 +345,80 @@ function newGame() {
   ];
 }
 
-function arrays(value) {
-  return Array.isArray(value) ? value : [value];
-}
-
+// COMPARE MULTIPLE VALUES
 function compareArrays(guess, target) {
-  const a = arrays(guess);
-  const b = arrays(target);
-  const matches = a.filter(x => b.includes(x)).length;
-  if (matches === a.length && matches === b.length) return "green";
-  if (matches > 0) return "yellow";
+  const matches = guess.filter(value => target.includes(value));
+
+  if (
+    guess.length === target.length &&
+    matches.length === target.length
+  ) {
+    return "green";
+  }
+
+  if (matches.length > 0) return "yellow";
+
   return "red";
 }
 
+// NAME: ALPHABETICAL ORDER
 function compareName(guess, target) {
-  if (guess === target) return ["green", "✓"];
-
   const a = cleanName(guess);
   const b = cleanName(target);
 
-  if (a.localeCompare(b) < 0) return ["arrow", "⬇️"];
-  if (a.localeCompare(b) > 0) return ["arrow", "⬆️"];
+  if (a === b) return ["green", "✓"];
 
-  return ["red", "✕"];
-}function compareName(guess, target) {
-  if (guess === target) return ["green", "✓"];
-
-  const a = cleanName(guess);
-  const b = cleanName(target);
-
-  if (a.localeCompare(b) < 0) return ["arrow", "⬇️"];
-  if (a.localeCompare(b) > 0) return ["arrow", "⬆️"];
+  if (a > b) return ["arrow", "⬆️"];
+  if (a < b) return ["arrow", "⬇️"];
 
   return ["red", "✕"];
 }
-}
 
-function compareRank(guess, target) {
-  if (guess === target) return ["green", "✓"];
-  if (guess < target) return ["arrow", "⬆️"];
-  if (guess > target) return ["arrow", "⬇️"];
+// POWER LEVEL: RANKING ORDER
+function comparePower(guess, target) {
+  const a = powerRanks.indexOf(guess);
+  const b = powerRanks.indexOf(target);
+
+  if (a === b) return ["green", "✓"];
+  if (a < b) return ["arrow", "⬆️"];
+  if (a > b) return ["arrow", "⬇️"];
+
   return ["red", "✕"];
 }
 
+// GET CATEGORY FEEDBACK
 function getFeedback(guess, field) {
   const [label, key] = field;
 
-  if (key === "name") return compareName(guess.name, answer.name);
-  if (key === "powerLabel")
-    return compareRank(guess.power, answer.power);
-  if (key === "ageLabel")
-    return compareRank(guess.age, answer.age);
+  if (key === "name") {
+    return compareName(guess.name, answer.name);
+  }
 
-  return [
-    compareArrays(guess[key], answer[key]),
-    compareArrays(guess[key], answer[key]) === "green" ? "✓" :
-    compareArrays(guess[key], answer[key]) === "yellow" ? "½" : "✕"
-  ];
+  if (key === "power") {
+    return comparePower(guess.power, answer.power);
+  }
+
+  if (key === "universe" || key === "species") {
+    const color = compareArrays(guess[key], answer[key]);
+
+    const symbol =
+      color === "green" ? "✓" :
+      color === "yellow" ? "½" : "✕";
+
+    return [color, symbol];
+  }
+
+  if (guess[key] === answer[key]) {
+    return ["green", "✓"];
+  }
+
+  return ["red", "✕"];
 }
 
+// SUBMIT A GUESS
 function submitGuess(character) {
   if (finished || !character) return;
+
   if (guesses.includes(character)) {
     document.getElementById("message").textContent =
       "You've already guessed that character!";
@@ -385,21 +426,24 @@ function submitGuess(character) {
   }
 
   guesses.push(character);
+
   const card = document.createElement("section");
   card.className = "guess-card";
 
   const name = document.createElement("div");
   name.className = "guess-name";
   name.textContent = character.name;
+
   card.appendChild(name);
 
   const grid = document.createElement("div");
   grid.className = "attributes";
 
   fields.forEach(field => {
-    const [label] = field;
+    const [label, key] = field;
     const [color, symbol] = getFeedback(character, field);
-    const value = character[field[1]];
+
+    const value = character[key];
 
     const tile = document.createElement("div");
     tile.className = "attribute " + color;
@@ -410,7 +454,10 @@ function submitGuess(character) {
 
     const content = document.createElement("div");
     content.className = "value";
-    content.textContent = Array.isArray(value) ? value.join(", ") : value;
+
+    content.textContent =
+      Array.isArray(value) ? value.join(", ") : value;
+
     content.textContent += " " + symbol;
 
     tile.append(title, content);
@@ -418,6 +465,7 @@ function submitGuess(character) {
   });
 
   card.appendChild(grid);
+
   document.getElementById("board").prepend(card);
 
   document.getElementById("attemptStatus").textContent =
@@ -436,30 +484,40 @@ function submitGuess(character) {
   }
 }
 
+// WIN / LOSE SCREEN
 function finishGame(won) {
   finished = true;
   input.disabled = true;
+
   document.getElementById("message").textContent =
-    won ? "You identified the character!" : "No guesses remaining.";
+    won ? "You identified the character!" :
+    "No guesses remaining.";
 
   document.getElementById("resultTitle").textContent =
     won ? "Correct!" : "Game Over";
-  document.getElementById("resultName").textContent = answer.name;
+
+  document.getElementById("resultName").textContent =
+    answer.name;
+
   document.getElementById("resultDescription").textContent =
     answer.description;
 
   const image = document.getElementById("resultImage");
+
   if (answer.image) {
     image.src = answer.image;
     image.hidden = false;
   } else {
     image.hidden = true;
   }
+
   document.getElementById("result").style.display = "block";
 }
 
+// CHARACTER SEARCH
 input.addEventListener("input", () => {
   const query = input.value.trim().toLowerCase();
+
   suggestions.innerHTML = "";
 
   if (!query || finished) {
@@ -467,35 +525,50 @@ input.addEventListener("input", () => {
     return;
   }
 
-  const matches = characters.filter(c =>
-    c.name.toLowerCase().includes(query) &&
-    !guesses.includes(c)
+  const matches = characters.filter(character =>
+    character.name.toLowerCase().includes(query) &&
+    !guesses.includes(character)
   );
 
   matches.forEach(character => {
     const option = document.createElement("div");
+
     option.className = "suggestion";
     option.textContent = character.name;
-    option.addEventListener("click", () => submitGuess(character));
+
+    option.addEventListener("click", () => {
+      submitGuess(character);
+    });
+
     suggestions.appendChild(option);
   });
 
-  suggestions.style.display = matches.length ? "block" : "none";
+  suggestions.style.display =
+    matches.length ? "block" : "none";
 });
 
+// ENTER KEY
 input.addEventListener("keydown", event => {
   if (event.key === "Enter") {
-    const match = characters.find(c =>
-      c.name.toLowerCase() === input.value.trim().toLowerCase()
+    const match = characters.find(character =>
+      character.name.toLowerCase() ===
+      input.value.trim().toLowerCase()
     );
-    if (match) submitGuess(match);
-    else document.getElementById("message").textContent =
-      "Choose a character from the suggestions.";
+
+    if (match) {
+      submitGuess(match);
+    } else {
+      document.getElementById("message").textContent =
+        "Choose a character from the suggestions.";
+    }
   }
 });
 
-document.getElementById("mode").addEventListener("change", newGame);
+// MODE SWITCH
+document.getElementById("mode").addEventListener(
+  "change",
+  newGame
+);
+
+// START GAME
 newGame();
-</script>
-</body>
-</html>
