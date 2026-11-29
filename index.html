@@ -305,6 +305,19 @@ let answer;
 let guesses = [];
 let finished = false;
 let dailyLocked = false;
+  function getTodayKey() {
+  const date = new Date();
+  return `velvettle-daily-${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+}
+
+function hasPlayedDaily() {
+  return localStorage.getItem(getTodayKey()) === "completed";
+}
+
+function completeDaily() {
+  localStorage.setItem(getTodayKey(), "completed");
+  dailyLocked = true;
+}
 
 const input = document.getElementById("guessInput");
 const suggestions = document.getElementById("suggestions");
