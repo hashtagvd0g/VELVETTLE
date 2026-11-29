@@ -504,6 +504,10 @@ function finishGame(won) {
   finished = true;
   input.disabled = true;
 
+  if (document.getElementById("mode").value === "daily") {
+    completeDaily();
+  }
+
   document.getElementById("message").textContent =
     won ? "You identified the character!" :
     "No guesses remaining.";
